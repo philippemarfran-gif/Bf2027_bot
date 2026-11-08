@@ -33,14 +33,29 @@ FEEDS = [
 ARQUIVO_HISTORICO = "enviados.json"
 ARQUIVO_STATUS = "ultimo_status.json"
 
-def carregar_json(caminho):
-    if os.path.exists(caminho):
+def carregar_historico():
+    """Carrega o histórico garantindo que sempre retorna uma lista."""
+    if os.path.exists(ARQUIVO_HISTORICO):
         try:
-            with open(caminho, "r", encoding="utf-8") as f:
-                return json.load(f)
+            with open(ARQUIVO_HISTORICO, "r", encoding="utf-8") as f:
+                dados = json.load(f)
+                if isinstance(dados, list):
+                    return dados
         except Exception:
-            return [] if "historico" in caminho else {}
-    return [] if "historico" in caminho else {}
+            return []
+    return []
+
+def carregar_status():
+    """Carrega o status diário garantindo que sempre retorna um dicionário."""
+    if os.path.exists(ARQUIVO_STATUS):
+        try:
+            with open(ARQUIVO_STATUS, "r", encoding="utf-8") as f:
+                dados = json.load(f)
+                if isinstance(dados, dict):
+                    return dados
+        except Exception:
+            return {}
+    return {}
 
 def salvar_json(caminho, dados):
     with open(caminho, "w", encoding="utf-8") as f:
@@ -61,7 +76,7 @@ def enviar_telegram(texto):
 
 def verificar_e_enviar_status_diario():
     """Envia uma mensagem de confirmação de funcionamento apenas 1 vez por dia."""
-    status = carregar_json(ARQUIVO_STATUS)
+    status = carregar_status()
     hoje = datetime.now().strftime("%Y-%m-%d")
     
     if status.get("ultimo_envio") != hoje:
@@ -105,7 +120,7 @@ def analisar_com_gemini(titulo, resumo, nome_fonte):
     """
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-pro",
+            model="gemini-3.1-pro-preview",
             contents=prompt,
             config={"response_mime_type": "application/json"}
         )
@@ -119,7 +134,7 @@ def checar_promocoes():
     verificar_e_enviar_status_diario()
     
     # 2. Executa a varredura normal de promoções
-    historico = carregar_json(ARQUIVO_HISTORICO)
+    historico = carregar_historico()
     
     for feed_url in FEEDS:
         try:
