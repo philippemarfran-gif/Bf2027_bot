@@ -119,6 +119,5 @@ def checar_promocoes():
 
     salvar_historico(historico)
 
-
 if __name__ == "__main__":
-checar_promocoes()
+    checar_promocoes()
