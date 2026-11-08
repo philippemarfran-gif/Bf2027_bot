@@ -121,5 +121,4 @@ def checar_promocoes():
 
 
 if __name__ == "__main__":
-    enviar_telegram("🤖 **TESTE DE CONEXÃO DO BOT!**\n\nSe você recebeu esta mensagem, a integração com o Telegram e o GitHub Actions está 100% funcionando!")
-    checar_promocoes()
+checar_promocoes()
